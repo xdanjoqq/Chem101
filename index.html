@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chem101 — Chemistry App for Newbies</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <meta name="theme-color" content="#16a34a" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="gradient-backdrop" aria-hidden="true"></div>
+  <canvas id="snow-canvas" class="snow-canvas" aria-hidden="true"></canvas>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">C</div>
+        <div class="brand-text">
+          <h1>Chem101</h1>
+          <span data-i18n="brandSub">Chemistry App</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Main Navigation">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon">◈</span>
+          <span data-i18n="navHome">Home</span>
+        </button>
+        <button class="nav-item" data-view="flashcards">
+          <span class="nav-icon">◫</span>
+          <span data-i18n="navFlashcards">Flashcards</span>
+        </button>
+        <button class="nav-item" data-view="quiz">
+          <span class="nav-icon">◎</span>
+          <span data-i18n="navQuiz">Ion Quiz</span>
+        </button>
+        <button class="nav-item" data-view="nomenclature">
+          <span class="nav-icon">⚗</span>
+          <span data-i18n="navNomenclature">Nomenclature</span>
+        </button>
+        <button class="nav-item" data-view="vsepr">
+          <span class="nav-icon">⬡</span>
+          <span data-i18n="navVsepr">VSEPR Theory</span>
+        </button>
+        <button class="nav-item" data-view="ptable">
+          <span class="nav-icon">⊞</span>
+          <span data-i18n="navPtable">Periodic Table</span>
+        </button>
+        <button class="nav-item" data-view="reference">
+          <span class="nav-icon">▤</span>
+          <span data-i18n="navReference">Reference</span>
+        </button>
+        <button class="nav-item" data-view="chat">
+          <span class="nav-icon">💬</span>
+          <span data-i18n="navChat">Chem Bot</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mini-stat">
+          <span class="mini-stat-label" data-i18n="streak">Streak</span>
+          <span class="mini-stat-value" id="sidebar-streak">0</span>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-stat-label" data-i18n="mastered">Mastered</span>
+          <span class="mini-stat-value" id="sidebar-mastered">0/0</span>
+        </div>
+        <button class="theme-toggle" id="settings-btn" title="Open Settings">
+          <span>⚙</span>
+          <span data-i18n="settings">Settings</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Dashboard View -->
+      <section class="view active" id="view-dashboard">
+        <header class="view-header">
+          <div>
+            <h2 data-i18n="welcomeTitle">Welcome back to Chem101</h2>
+            <p class="subtitle" data-i18n="welcomeSub">Chemistry app for newbies</p>
+          </div>
+        </header>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="ionsMastered">Ions Mastered</div>
+            <div class="stat-value" id="dash-mastered">0</div>
+            <div class="stat-sub" id="dash-mastered-sub">of 0 total ions</div>
+            <div class="progress-bar"><div class="progress-fill" id="dash-mastery-bar"></div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="currentStreak">Current Streak</div>
+            <div class="stat-value" id="dash-streak">0</div>
+            <div class="stat-sub" id="dash-best-streak">Best: 0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="quizAccuracy">Quiz Accuracy</div>
+            <div class="stat-value" id="dash-accuracy">—</div>
+            <div class="stat-sub" id="dash-answered">0 questions answered</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label" data-i18n="dueForReview">Due for Review</div>
+            <div class="stat-value" id="dash-due">0</div>
+            <div class="stat-sub" data-i18n="itemsToPractice">items to practice</div>
+          </div>
+        </div>
+
+        <h3 class="section-title" data-i18n="startPracticing">Start Practicing</h3>
+        <div class="mode-grid">
+          <button class="mode-card" data-goto="flashcards">
+            <div class="mode-badge" data-i18n="badgeSpaced">Spaced Review</div>
+            <h4 data-i18n="cardFlashTitle">Polyatomic Flashcards</h4>
+            <p data-i18n="cardFlashDesc">Flip cards for name, formula, charge, and oxyanion memory hints.</p>
+          </button>
+          <button class="mode-card" data-goto="quiz">
+            <div class="mode-badge" data-i18n="badgeRecall">Active Recall</div>
+            <h4 data-i18n="cardQuizTitle">Polyatomic Ion Quiz</h4>
+            <p data-i18n="cardQuizDesc">Type formulas like SO4 2- or pick from smart distractors.</p>
+          </button>
+          <button class="mode-card" data-goto="nomenclature">
+            <div class="mode-badge" data-i18n="badgeGen">Dynamic Generator</div>
+            <h4 data-i18n="cardNomTitle">Nomenclature Trainer</h4>
+            <p data-i18n="cardNomDesc">Ionic, transition metals, covalent prefixes, and oxyacids with step-by-step explanations.</p>
+          </button>
+          <button class="mode-card" data-goto="vsepr">
+            <div class="mode-badge" data-i18n="badgeShapes">3D Geometry</div>
+            <h4 data-i18n="cardVseprTitle">VSEPR Theory</h4>
+            <p data-i18n="cardVseprDesc">Master molecular shapes, bond angles, lone pairs, and hybridization.</p>
+          </button>
+          <button class="mode-card" data-goto="ptable">
+            <div class="mode-badge" data-i18n="badgeInteractive">Interactive</div>
+            <h4 data-i18n="cardPtTitle">Periodic Table</h4>
+            <p data-i18n="cardPtDesc">Explore all 118 elements color-coded by series, with atomic mass, shells, and common charges.</p>
+          </button>
+          <button class="mode-card" data-goto="reference">
+            <div class="mode-badge" data-i18n="badgeCheat">Cheat Sheet</div>
+            <h4 data-i18n="cardRefTitle">Reference &amp; Rules</h4>
+            <p data-i18n="cardRefDesc">Searchable ion table, oxyanion series, acid rules, and covalent prefixes.</p>
+          </button>
+          <button class="mode-card" data-goto="chat">
+            <div class="mode-badge" data-i18n="badgeAi">Offline Tutor</div>
+            <h4 data-i18n="cardChatTitle">Chem Bot</h4>
+            <p data-i18n="cardChatDesc">Ask chemistry questions, calculate molar mass, or check solubility &amp; shapes.</p>
+          </button>
+        </div>
+
+        <div class="danger-zone">
+          <span data-i18n="progressSavedNote">Progress is saved automatically on your Mac in this browser.</span>
+          <button class="btn btn-ghost btn-sm" id="reset-progress-btn" data-i18n="resetProgress">Reset Progress</button>
+        </div>
+      </section>
+
+      <!-- Flashcards View -->
+      <section class="view" id="view-flashcards">
+        <header class="view-header">
+          <div>
+            <h2 data-i18n="fcTitle">Polyatomic Ion Flashcards</h2>
+            <p class="subtitle" data-i18n="fcSub">Click card or press Space to flip. Rate with 1 2 3.</p>
+          </div>
+          <div class="controls-inline">
+            <select id="fc-category" class="select">
+              <option value="all">All Categories</option>
+              <option value="core">Common Core</option>
+              <option value="halogen">Halogen Oxyanions</option>
+              <option value="sulfur-phosphorus">Sulfur &amp; Phosphorus</option>
+              <option value="nitrogen-carbon">Nitrogen &amp; Carbon</option>
+              <option value="metal-other">Metals &amp; Other</option>
+            </select>
+            <select id="fc-direction" class="select">
+              <option value="name-to-formula">Name → Formula</option>
+              <option value="formula-to-name">Formula → Name</option>
+            </select>
+            <label class="toggle-chip">
+              <input type="checkbox" id="fc-review-only" />
+              <span>Needs review only</span>
+            </label>
+          </div>
+        </header>
+
+        <div class="flashcard-stage">
+          <div class="fc-meta">
+            <span id="fc-counter">Card 1 of 1</span>
+            <span class="pill" id="fc-status-pill">New</span>
+          </div>
+
+          <div class="card-scene" id="fc-scene" tabindex="0" role="button" aria-label="Flip flashcard">
+            <div class="card-inner" id="fc-inner">
+              <div class="card-face card-front">
+                <div class="card-kicker" id="fc-front-kicker">Ion Name</div>
+                <div class="card-prompt" id="fc-front-text">Sulfate</div>
+                <div class="card-hint-small">Click or press Space to reveal</div>
+              </div>
+              <div class="card-face card-back">
+                <div class="card-kicker" id="fc-back-kicker">Formula &amp; Charge</div>
+                <div class="card-prompt formula-big" id="fc-back-text">SO<sub>4</sub><sup>2−</sup></div>
+                <div class="card-note" id="fc-back-hint"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-actions" id="fc-rating-row">
+            <button class="btn btn-rate btn-again" data-rate="again">
+              <span>Again</span>
+              <kbd>1</kbd>
+            </button>
+            <button class="btn btn-rate btn-good" data-rate="good">
+              <span>Good</span>
+              <kbd>2</kbd>
+            </button>
+            <button class="btn btn-rate btn-mastered" data-rate="mastered">
+              <span>Mastered</span>
+              <kbd>3</kbd>
+            </button>
+          </div>
+
+          <div class="fc-nav">
+            <button class="btn btn-secondary" id="fc-prev">← Previous</button>
+            <button class="btn btn-secondary" id="fc-shuffle">Shuffle</button>
+            <button class="btn btn-secondary" id="fc-next">Next →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ion Quiz View -->
+      <section class="view" id="view-quiz">
+        <header class="view-header">
+          <div>
+            <h2 data-i18n="qzTitle">Polyatomic Ion Quiz</h2>
+            <p class="subtitle" data-i18n="qzSub">For formulas, plain text like SO4 2-, SO4^2-, or NH4+ works great.</p>
+          </div>
+          <div class="controls-inline">
+            <select id="qz-category" class="select">
+              <option value="all">All Categories</option>
+              <option value="core">Common Core</option>
+              <option value="halogen">Halogen Oxyanions</option>
+              <option value="sulfur-phosphorus">Sulfur &amp; Phosphorus</option>
+              <option value="nitrogen-carbon">Nitrogen &amp; Carbon</option>
+              <option value="metal-other">Metals &amp; Other</option>
+            </select>
+            <select id="qz-direction" class="select">
+              <option value="mixed">Mixed Directions</option>
+              <option value="name-to-formula">Name → Formula</option>
+              <option value="formula-to-name">Formula → Name</option>
+            </select>
+            <select id="qz-mode" class="select">
+              <option value="type">Type Answer</option>
+              <option value="mc">Multiple Choice</option>
+            </select>
+          </div>
+        </header>
+
+        <div class="quiz-container">
+          <div class="quiz-hud">
+            <div><span class="hud-label">Score</span> <strong id="qz-score">0 / 0</strong></div>
+            <div><span class="hud-label">Streak</span> <strong id="qz-streak">0</strong></div>
+            <div><span class="hud-label">Category</span> <strong id="qz-cat-badge">—</strong></div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="card-kicker" id="qz-prompt-label">Write the formula &amp; charge</div>
+            <div class="quiz-prompt" id="qz-prompt">Sulfate</div>
+
+            <!-- Type mode -->
+            <form id="qz-type-form" class="answer-form">
+              <input
+                type="text"
+                id="qz-input"
+                class="text-input"
+                placeholder="e.g. SO4 2- or sulfate"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+              <button type="submit" class="btn btn-primary" id="qz-submit-btn">Check</button>
+            </form>
+
+            <!-- Multiple Choice mode -->
+            <div id="qz-mc-grid" class="mc-grid hidden"></div>
+
+            <div class="feedback hidden" id="qz-feedback">
+              <div class="feedback-title" id="qz-feedback-title"></div>
+              <div class="feedback-detail" id="qz-feedback-detail"></div>
+              <div class="feedback-hint" id="qz-feedback-hint"></div>
+            </div>
+
+            <div class="quiz-footer">
+              <button class="btn btn-ghost btn-sm" id="qz-hint-btn">Show Hint</button>
+              <button class="btn btn-primary hidden" id="qz-next-btn">Next Question →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Nomenclature Trainer View -->
+      <section class="view" id="view-nomenclature">
+        <header class="view-header">
+          <div>
+            <h2 data-i18n="nmTitle">Nomenclature Trainer</h2>
+            <p class="subtitle" data-i18n="nmSub">Balanced formulas generated live from Gen Chem 1 naming rules.</p>
+          </div>
+          <div class="controls-inline">
+            <select id="nm-direction" class="select">
+              <option value="mixed">Mixed Directions</option>
+              <option value="formula-to-name">Formula → Name</option>
+              <option value="name-to-formula">Name → Formula</option>
+            </select>
+            <select id="nm-mode" class="select">
+              <option value="type">Type Answer</option>
+              <option value="mc">Multiple Choice</option>
+            </select>
+          </div>
+        </header>
+
+        <div class="filter-bar" id="nm-type-filters">
+          <label class="filter-chip active">
+            <input type="checkbox" value="ionic-main" checked />
+            <span>Ionic (Main Group)</span>
+          </label>
+          <label class="filter-chip active">
+            <input type="checkbox" value="ionic-transition" checked />
+            <span>Transition Metals</span>
+          </label>
+          <label class="filter-chip active">
+            <input type="checkbox" value="covalent" checked />
+            <span>Covalent (Molecular)</span>
+          </label>
+          <label class="filter-chip active">
+            <input type="checkbox" value="acid" checked />
+            <span>Acids &amp; Oxyacids</span>
+          </label>
+        </div>
+
+        <div class="quiz-container">
+          <div class="quiz-hud">
+            <div><span class="hud-label">Score</span> <strong id="nm-score">0 / 0</strong></div>
+            <div><span class="hud-label">Streak</span> <strong id="nm-streak">0</strong></div>
+            <div><span class="hud-label">Type</span> <strong id="nm-type-badge">—</strong></div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="card-kicker" id="nm-prompt-label">Name this compound</div>
+            <div class="quiz-prompt" id="nm-prompt">Fe<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub></div>
+
+            <form id="nm-type-form" class="answer-form">
+              <input
+                type="text"
+                id="nm-input"
+                class="text-input"
+                placeholder="e.g. iron(III) sulfate or Ca(NO3)2"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+              />
+              <button type="submit" class="btn btn-primary" id="nm-submit-btn">Check</button>
+            </form>
+
+            <div id="nm-mc-grid" class="mc-grid hidden"></div>
+
+            <div class="feedback hidden" id="nm-feedback">
+              <div class="feedback-title" id="nm-feedback-title"></div>
+              <div class="feedback-detail" id="nm-feedback-detail"></div>
+              <div class="feedback-hint" id="nm-feedback-hint"></div>
+            </div>
+
+            <div class="quiz-footer">
+              <button class="btn btn-ghost btn-sm" id="nm-hint-btn">Show Hint</button>
+              <button class="btn btn-primary hidden" id="nm-next-btn">Next Compound →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VSEPR Theory View -->
+      <section class="view" id="view-vsepr">
+        <header class="view-header">
+          <div>
+            <h2 data-i18n="vseprTitle">VSEPR Theory</h2>
+            <p class="subtitle" data-i18n="vseprSub">Predict 3D molecular geometry, bond angles, and hybridization.</p>
+          </div>
+          <div class="controls-inline">
+            <div class="segmented compact-seg" id="vsepr-subtabs">
+              <button type="button" class="seg-btn active" data-vsepr-tab="quiz" data-i18n="vseprQuizTab">Practice Quiz</button>
+              <button type="button" class="seg-btn" data-vsepr-tab="chart" data-i18n="vseprChartTab">Geometry Chart</button>
+            </div>
+            <span class="diff-badge" id="vsepr-diff-badge">Medium</span>
+          </div>
+        </header>
+
+        <div id="vsepr-quiz-panel" class="quiz-container">
+          <div class="quiz-hud">
+            <div><span class="hud-label">Score</span> <strong id="vs-score">0 / 0</strong></div>
+            <div><span class="hud-label">Streak</span> <strong id="vs-streak">0</strong></div>
+            <div><span class="hud-label">Question</span> <strong id="vs-type-badge">Molecular Geometry</strong></div>
+          </div>
+
+          <div class="quiz-card">
+            <div class="card-kicker" id="vs-prompt-label">What is the molecular geometry?</div>
+            <div class="quiz-prompt vsepr-prompt" id="vs-prompt">AX<sub>3</sub>E</div>
+            <div class="vsepr-meta" id="vs-meta">3 bonding pairs • 1 lone pair • Examples: NH<sub>3</sub>, PCl<sub>3</sub></div>
+
+            <div id="vs-mc-grid" class="mc-grid"></div>
+
+            <div class="feedback hidden" id="vs-feedback">
+              <div class="feedback-title" id="vs-feedback-title"></div>
+              <div class="feedback-detail" id="vs-feedback-detail"></div>
+              <div class="feedback-hint" id="vs-feedback-hint"></div>
+            </div>
+
+            <div class="quiz-footer">
+              <button class="btn btn-ghost btn-sm" id="vs-hint-btn" data-i18n="showHint">Show Hint</button>
+              <button class="btn btn-primary hidden" id="vs-next-btn" data-i18n="nextQuestion">Next Question →</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="vsepr-chart-panel" class="hidden">
+          <div class="table-wrap">
+            <table class="ion-table">
+              <thead>
+                <tr>
+                  <th>AXE</th>
+                  <th>Steric #</th>
+                  <th>Bonding / Lone</th>
+                  <th>Electron Geometry</th>
+                  <th>Molecular Geometry</th>
+                  <th>Bond Angle</th>
+                  <th>Hybridization</th>
+                  <th>Examples</th>
+                </tr>
+              </thead>
+              <tbody id="vsepr-chart-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Periodic Table View -->
+      <section class="view" id="view-ptable">
+        <header class="view-header">
+          <div>
+            <h2 data-i18n="ptTitle">Periodic Table</h2>
+            <p class="subtitle" data-i18n="ptSub">Color-coded by chemical series. Hover or click any element for details.</p>
+          </div>
+          <div class="controls-inline">
+            <input type="search" id="pt-search" class="text-input search-input" data-i18n-placeholder="ptSearchPlaceholder" placeholder="Find element (name, symbol, #)…" />
+          </div>
+        </header>
+
+        <div class="pt-legend" id="pt-legend" aria-label="Element series filter"></div>
+
+        <div class="pt-inspector" id="pt-inspector">
+          <div class="pt-inspector-tile" id="pt-insp-tile">
+            <div class="pt-tile-z" id="pt-insp-z">6</div>
+            <div class="pt-tile-sym" id="pt-insp-sym">C</div>
+            <div class="pt-tile-name" id="pt-insp-name">Carbon</div>
+            <div class="pt-tile-mass" id="pt-insp-mass">12.011</div>
+          </div>
+          <div class="pt-inspector-details">
+            <div class="pt-insp-header">
+              <h3 id="pt-insp-title">Carbon (C)</h3>
+              <span class="pill" id="pt-insp-series">Reactive nonmetals</span>
+            </div>
+            <div class="pt-insp-grid">
+              <div><span class="pt-prop-label" data-i18n="ptAtomicNum">Atomic Number</span><strong id="pt-insp-atomic">6</strong></div>
+              <div><span class="pt-prop-label" data-i18n="ptAtomicMass">Atomic Mass</span><strong id="pt-insp-mass-val">12.011 u</strong></div>
+              <div><span class="pt-prop-label" data-i18n="ptPhase">State at STP</span><strong id="pt-insp-phase">Solid</strong></div>
+              <div><span class="pt-prop-label" data-i18n="ptEneg">Electronegativity</span><strong id="pt-insp-eneg">2.55</strong></div>
+              <div><span class="pt-prop-label" data-i18n="ptCharge">Common Charge</span><strong id="pt-insp-charge">±4</strong></div>
+              <div><span class="pt-prop-label" data-i18n="ptShells">Electron Shells</span><strong id="pt-insp-shells">2, 4</strong></div>
+              <div><span class="pt-prop-label" data-i18n="ptEconfig">Electron Config</span><strong id="pt-insp-econfig">[He] 2s<sup>2</sup> 2p<sup>2</sup></strong></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-scroll">
+          <div class="pt-grid" id="pt-grid" role="grid" aria-label="Periodic Table of Elements"></div>
+        </div>
+      </section>
+
+      <!-- Reference View -->
+      <section class="view" id="view-reference">
+        <header class="view-header">
+          <div>
+            <h2 data-i18n="refTitle">Reference &amp; Naming Rules</h2>
+            <p class="subtitle" data-i18n="refSub">Quick lookup for polyatomic ions, oxyanion trends, acids, and prefixes.</p>
+          </div>
+          <div class="controls-inline">
+            <input type="search" id="ref-search" class="text-input search-input" data-i18n-placeholder="refSearchPlaceholder" placeholder="Search name, formula, or charge…" />
+            <select id="ref-category" class="select">
+              <option value="all">All Categories</option>
+              <option value="core">Common Core</option>
+              <option value="halogen">Halogen Oxyanions</option>
+              <option value="sulfur-phosphorus">Sulfur &amp; Phosphorus</option>
+              <option value="nitrogen-carbon">Nitrogen &amp; Carbon</option>
+              <option value="metal-other">Metals &amp; Other</option>
+            </select>
+          </div>
+        </header>
+
+        <div class="rules-grid">
+          <div class="rule-card">
+            <h4>Oxyanion Series Pattern</h4>
+            <p>More oxygens → prefix <code>per-</code>, fewer → <code>hypo-</code></p>
+            <ul class="rule-list">
+              <li><code>ClO<sub>4</sub><sup>−</sup></code> perchlor<strong>ate</strong> (most O)</li>
+              <li><code>ClO<sub>3</sub><sup>−</sup></code> chlor<strong>ate</strong></li>
+              <li><code>ClO<sub>2</sub><sup>−</sup></code> chlor<strong>ite</strong></li>
+              <li><code>ClO<sup>−</sup></code> hypo-chlor<strong>ite</strong> (fewest O)</li>
+            </ul>
+          </div>
+          <div class="rule-card">
+            <h4>Acid Naming Rules</h4>
+            <ul class="rule-list">
+              <li><code>-ide</code> → <strong>hydro</strong>___<strong>ic acid</strong> (HCl: hydrochloric acid)</li>
+              <li><code>-ate</code> → ___<strong>ic acid</strong> (HNO<sub>3</sub>: nitric acid)</li>
+              <li><code>-ite</code> → ___<strong>ous acid</strong> (HNO<sub>2</sub>: nitrous acid)</li>
+              <li><em>Note:</em> sulfur/phosphorus keep <strong>-ur-</strong> / <strong>-or-</strong> (sulfuric, phosphoric)</li>
+            </ul>
+          </div>
+          <div class="rule-card">
+            <h4>Covalent Prefixes (1–10)</h4>
+            <div class="prefix-grid">
+              <span>1: mono-</span><span>6: hexa-</span>
+              <span>2: di-</span><span>7: hepta-</span>
+              <span>3: tri-</span><span>8: octa-</span>
+              <span>4: tetra-</span><span>9: nona-</span>
+              <span>5: penta-</span><span>10: deca-</span>
+            </div>
+            <p class="rule-footnote">Omit <code>mono-</code> on the first element. Drop trailing <code>a/o</code> before <code>oxide</code>.</p>
+          </div>
+        </div>
+
+        <h3 class="section-title" data-i18n="solTitle">Solubility Rules (Aqueous Solutions, 25°C)</h3>
+        <div class="sol-checker">
+          <div class="sol-checker-controls">
+            <select id="sol-cation" class="select" aria-label="Select cation"></select>
+            <span class="sol-plus">+</span>
+            <select id="sol-anion" class="select" aria-label="Select anion"></select>
+            <button type="button" class="btn btn-primary btn-sm" id="sol-check-btn" data-i18n="check">Check</button>
+          </div>
+          <div class="sol-result" id="sol-result">
+            <span class="pill status-mastered">Soluble (aq)</span>
+            <span class="sol-reason">All sodium (Na⁺) salts are soluble in water.</span>
+          </div>
+        </div>
+
+        <div class="table-wrap sol-table-wrap">
+          <table class="ion-table">
+            <thead>
+              <tr>
+                <th>Ions</th>
+                <th>Solubility</th>
+                <th>Exceptions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup></strong> (Group 1A &amp; ammonium)</td>
+                <td><span class="pill status-mastered">Soluble</span></td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><strong>NO<sub>3</sub><sup>−</sup>, C<sub>2</sub>H<sub>3</sub>O<sub>2</sub><sup>−</sup>, ClO<sub>3</sub><sup>−</sup>, ClO<sub>4</sub><sup>−</sup></strong></td>
+                <td><span class="pill status-mastered">Soluble</span></td>
+                <td>None</td>
+              </tr>
+              <tr>
+                <td><strong>Cl<sup>−</sup>, Br<sup>−</sup>, I<sup>−</sup></strong> (Halides)</td>
+                <td><span class="pill status-mastered">Soluble</span></td>
+                <td>Insoluble with <strong>Ag<sup>+</sup>, Pb<sup>2+</sup>, Hg<sub>2</sub><sup>2+</sup></strong></td>
+              </tr>
+              <tr>
+                <td><strong>SO<sub>4</sub><sup>2−</sup></strong> (Sulfate)</td>
+                <td><span class="pill status-mastered">Soluble</span></td>
+                <td>Insoluble with <strong>Ba<sup>2+</sup>, Sr<sup>2+</sup>, Pb<sup>2+</sup>, Hg<sub>2</sub><sup>2+</sup></strong> (CaSO<sub>4</sub> slightly soluble)</td>
+              </tr>
+              <tr>
+                <td><strong>CO<sub>3</sub><sup>2−</sup>, PO<sub>4</sub><sup>3−</sup>, CrO<sub>4</sub><sup>2−</sup></strong></td>
+                <td><span class="pill status-again">Insoluble</span></td>
+                <td>Soluble with <strong>Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup></strong></td>
+              </tr>
+              <tr>
+                <td><strong>OH<sup>−</sup></strong> (Hydroxide)</td>
+                <td><span class="pill status-again">Insoluble</span></td>
+                <td>Soluble with <strong>Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>, Ba<sup>2+</sup>, Sr<sup>2+</sup></strong> (Ca(OH)<sub>2</sub> slightly soluble)</td>
+              </tr>
+              <tr>
+                <td><strong>S<sup>2−</sup></strong> (Sulfide)</td>
+                <td><span class="pill status-again">Insoluble</span></td>
+                <td>Soluble with <strong>Li<sup>+</sup>, Na<sup>+</sup>, K<sup>+</sup>, NH<sub>4</sub><sup>+</sup>, Ca<sup>2+</sup>, Sr<sup>2+</sup>, Ba<sup>2+</sup></strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="section-title" data-i18n="polyTableTitle">Polyatomic Ions Table</h3>
+
+        <div class="table-wrap">
+          <table class="ion-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Formula &amp; Charge</th>
+                <th>Charge</th>
+                <th>Category</th>
+                <th>Study Tip</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="ref-table-body"></tbody>
+          </table>
+        </div>
+      </section>
+      <!-- Chatbot View -->
+      <section class="view" id="view-chat">
+        <header class="view-header">
+          <div>
+            <h2 data-i18n="chatTitle">Chem Bot</h2>
+            <p class="subtitle" data-i18n="chatSub">Ask Chemistry questions anytime. Saved chats can be deleted whenever you want.</p>
+          </div>
+          <div class="controls-inline">
+            <button type="button" class="btn btn-primary btn-sm" id="chat-new-btn" data-i18n="newChat">+ New Chat</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="chat-clear-all-btn" data-i18n="clearAllChats">Clear All</button>
+          </div>
+        </header>
+
+        <div class="chat-layout">
+          <aside class="chat-history">
+            <div id="chat-list" class="chat-list"></div>
+          </aside>
+
+          <div class="chat-main">
+            <div class="chat-messages" id="chat-messages"></div>
+
+            <div class="chat-suggestions" id="chat-suggestions">
+              <button type="button" class="suggest-chip">What is sulfate?</button>
+              <button type="button" class="suggest-chip">Is AgCl soluble?</button>
+              <button type="button" class="suggest-chip">Molar mass of Ca(NO3)2</button>
+              <button type="button" class="suggest-chip">Shape of NH3?</button>
+              <button type="button" class="suggest-chip">How to name acids?</button>
+            </div>
+
+            <form class="chat-input-bar" id="chat-form">
+              <input
+                type="text"
+                id="chat-input"
+                class="text-input"
+                data-i18n-placeholder="chatPlaceholder"
+                placeholder="Ask about ions, VSEPR, molar mass, solubility…"
+                autocomplete="off"
+              />
+              <button type="submit" class="btn btn-primary" data-i18n="send">Send</button>
+            </form>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay hidden" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 id="settings-modal-title" data-i18n="settingsTitle">Settings</h3>
+          <p class="modal-sub" data-i18n="settingsSub">Customize appearance, background theme, and language.</p>
+        </div>
+        <button class="modal-close" id="settings-close" aria-label="Close settings">×</button>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label" data-i18n="setAppearance">Appearance</div>
+        <div class="segmented" id="appearance-control">
+          <button type="button" class="seg-btn" data-appearance="light">☀ <span data-i18n="lightMode">Light</span></button>
+          <button type="button" class="seg-btn" data-appearance="dark">☾ <span data-i18n="darkMode">Dark</span></button>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label" data-i18n="setTheme">Theme</div>
+        <div class="segmented" id="bg-theme-control">
+          <button type="button" class="seg-btn" data-bgtheme="none" data-i18n="themeDefault">Default</button>
+          <button type="button" class="seg-btn" data-bgtheme="snow">❄ <span data-i18n="themeSnow">Snow</span></button>
+          <button type="button" class="seg-btn" data-bgtheme="gradient">◐ <span data-i18n="themeGradient">Gradient</span></button>
+          <button type="button" class="seg-btn" data-bgtheme="anime">✿ <span data-i18n="themeAnime">Anime</span></button>
+        </div>
+        <p class="setting-hint" data-i18n="themeSnowTip">Tip: Right-click Gradient or Anime to toggle snowfall overlay.</p>
+
+        <div class="gradient-picker hidden" id="gradient-options">
+          <div class="color-row">
+            <label class="color-field">
+              <span data-i18n="gradColor1">Color 1</span>
+              <input type="color" id="grad-color-1" value="#16a34a" />
+            </label>
+            <label class="color-field">
+              <span data-i18n="gradColor2">Color 2</span>
+              <input type="color" id="grad-color-2" value="#3b82f6" />
+            </label>
+          </div>
+          <div class="preset-row">
+            <span class="preset-label" data-i18n="gradPresets">Presets</span>
+            <button type="button" class="preset-swatch" data-c1="#16a34a" data-c2="#3b82f6" style="background: linear-gradient(135deg, #16a34a, #3b82f6)" title="Emerald Ocean"></button>
+            <button type="button" class="preset-swatch" data-c1="#ec4899" data-c2="#f59e0b" style="background: linear-gradient(135deg, #ec4899, #f59e0b)" title="Sunset"></button>
+            <button type="button" class="preset-swatch" data-c1="#7c3aed" data-c2="#06b6d4" style="background: linear-gradient(135deg, #7c3aed, #06b6d4)" title="Aurora"></button>
+            <button type="button" class="preset-swatch" data-c1="#0f766e" data-c2="#22c55e" style="background: linear-gradient(135deg, #0f766e, #22c55e)" title="Forest Mint"></button>
+            <button type="button" class="preset-swatch" data-c1="#f43f5e" data-c2="#6366f1" style="background: linear-gradient(135deg, #f43f5e, #6366f1)" title="Berry Indigo"></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label" data-i18n="setDifficulty">Difficulty</div>
+        <div class="segmented" id="difficulty-control">
+          <button type="button" class="seg-btn" data-difficulty="easy" data-i18n="diffEasy">Easy</button>
+          <button type="button" class="seg-btn" data-difficulty="medium" data-i18n="diffMedium">Medium</button>
+          <button type="button" class="seg-btn" data-difficulty="hard" data-i18n="diffHard">Hard</button>
+        </div>
+        <p class="setting-hint" id="difficulty-hint">Adds halogens, transition metals, acids, &amp; steric 5 shapes.</p>
+      </div>
+
+      <div class="setting-group">
+        <div class="setting-label" data-i18n="setTranslation">Translation / Language</div>
+        <select id="lang-select" class="select full-width">
+          <option value="en">English</option>
+          <option value="zh-CN">简体中文 (Chinese Simplified)</option>
+          <option value="zh-TW">繁體中文 (Chinese Traditional)</option>
+        </select>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="settings-done" data-i18n="done">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Context Menu for Snowfall Overlay -->
+  <div class="ctx-menu hidden" id="snow-ctx-menu" role="menu">
+    <button type="button" class="ctx-item" id="ctx-toggle-snow" role="menuitem">
+      <span id="ctx-snow-check">○</span>
+      <span>❄ Snowfall Overlay</span>
+    </button>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="ptable-data.js"></script>
+  <script src="vsepr-data.js"></script>
+  <script src="chatbot.js"></script>
+  <script src="i18n.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
